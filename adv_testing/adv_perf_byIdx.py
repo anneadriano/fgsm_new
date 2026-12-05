@@ -1,0 +1,362 @@
+'''
+importing best model from target model training
+run the model on the adversarial samples
+uses the same data as the surrogate model
+uses ground truth labels
+python adv_testing/adv_perf_byIdx.py 2>&1 | tee adv_testing/FCN/defended/best_results.log
+
+'''
+
+from torch.utils.data import DataLoader, Dataset
+import torch
+from torch import nn
+from torch.nn import functional as F
+from sklearn.metrics import accuracy_score, f1_score, confusion_matrix, classification_report
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+import sys
+import pywt
+
+
+np.random.seed(42)
+torch.manual_seed(42)
+
+class LSTM_FCN(nn.Module):
+    def __init__(self, 
+                 input_dim, 
+                 lstm_hidden_dim, 
+                 num_lstm_layers, 
+                 num_classes, 
+                 lstm_dropout):
+        
+        super(LSTM_FCN, self).__init__()
+        
+        self.lstm_hidden_dim = lstm_hidden_dim
+        self.num_lstm_layers = num_lstm_layers
+        self.input_dim = input_dim
+        # self.momentum = bn_momentum
+
+        # LSTM part
+        self.lstm = nn.LSTM(input_dim, lstm_hidden_dim, num_lstm_layers, 
+                            batch_first=True, dropout=lstm_dropout if num_lstm_layers > 1 else 0)
+        
+        # Dropout after LSTM
+        self.dropout_lstm_out = nn.Dropout(lstm_dropout)
+        
+        # Fully Convolutional Network part
+        self.conv1 = nn.Conv1d(in_channels=input_dim, out_channels=128, kernel_size=8, padding=3)
+        self.conv2 = nn.Conv1d(in_channels=128, out_channels=256, kernel_size=5, padding=2)
+        self.conv3 = nn.Conv1d(in_channels=256, out_channels=128, kernel_size=3, padding=1)
+        
+        # Batch Normalization layers
+        self.bn1 = nn.BatchNorm1d(num_features=128, momentum=0.99, eps=1e-3)
+        self.bn2 = nn.BatchNorm1d(num_features=256, momentum=0.99, eps=1e-3)
+        self.bn3 = nn.BatchNorm1d(num_features=128, momentum=0.99, eps=1e-3)
+        
+        # Global Average Pooling layer
+        self.global_avg_pool = nn.AdaptiveAvgPool1d(1)
+
+        # CNN Dropout
+        # self.dropout_cnn = nn.Dropout(cnn_dropout)
+        
+        self.fc = nn.Linear(lstm_hidden_dim + 128, num_classes)
+        
+    def forward(self, x):
+        cnn_input = x.transpose(1, 2)# Transpose to (batch_size, input_dim/channels, sequence_length)
+        lstm_input = x
+
+        # FCN part
+        x = F.relu(self.bn1(self.conv1(cnn_input)))
+        x = F.relu(self.bn2(self.conv2(x)))
+        x = F.relu(self.bn3(self.conv3(x)))
+
+        x = self.global_avg_pool(x)
+        fcn_out = torch.flatten(x, 1)
+        # fcn_out = self.dropout_cnn(x)  
+
+        # LSTM part
+        h0 = torch.zeros(self.num_lstm_layers, lstm_input.size(0), self.lstm_hidden_dim).to(lstm_input.device)
+        c0 = torch.zeros(self.num_lstm_layers, lstm_input.size(0), self.lstm_hidden_dim).to(lstm_input.device)
+        lstm_out, _ = self.lstm(lstm_input, (h0, c0))
+        lstm_out = self.dropout_lstm_out(lstm_out[:, -1, :])  # Apply dropout to LSTM output
+        
+        # Concatenate LSTM and FCN outputs
+        combined = torch.cat((lstm_out, fcn_out), dim=1)
+        
+        # Fully connected layer for classification
+        out = self.fc(combined)
+        
+        return out
+
+class CustomDataset(Dataset):
+    def __init__(self, X, y):
+        """
+            X (Tensor): The input features of shape (samples, timesteps, features)
+            y (Tensor): The labels or target values of shape (samples,)
+        """
+        self.X = X
+        self.y = y
+
+    def __len__(self):
+        """
+        Returns the total number of samples in the dataset
+        """
+        return len(self.X)
+
+    def __getitem__(self, idx):
+        """
+        Returns a single sample and its corresponding label
+        """
+        return self.X[idx], self.y[idx]
+
+def set_device():
+    # device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    if torch.cuda.is_available():
+        device = torch.device("cuda")
+        print("GPU is available")
+    else:
+        device = torch.device("cpu")
+        print("GPU is not available, using CPU instead")
+
+    return device
+
+def save_confMatrix(matrix, plot_location, title):
+    # Create a seaborn heatmap for the confusion matrix
+    # Normalize confusion matrix by dividing each row by its sum
+    row_sums = matrix.sum(axis=1, keepdims=True)  # Sum of each row (per-class total)
+    normalized_matrix = np.divide(matrix, row_sums, where=row_sums != 0)  # Avoid division by zero
+
+    # Create heatmap with normalized values
+    plt.figure(figsize=(10, 7))  
+    sns.heatmap(normalized_matrix, annot=True, fmt=".2f", cmap="Blues", xticklabels=["DEB", "ACT"], yticklabels=["DEB", "ACT"])
+
+    # Add labels and title
+    plt.xlabel('Predicted')
+    plt.ylabel('True')
+    plt.title(title)
+
+    # Save the heatmap
+    plt.savefig(plot_location, dpi=400)
+
+    return
+
+def moving_average_filter(data, window_size):
+    """
+    Applies moving average filtering to the input data tensor of shape [samples, 1200, 1]
+    """
+    # Make sure data is of shape [batch, channels, time] for conv1d
+    x = data.permute(0, 2, 1)  # [samples, 1, 1200]
+
+    # Define averaging kernel
+    kernel = torch.ones(1, 1, window_size, device=x.device) / window_size
+
+    # Apply convolution (no padding => valid window)
+    filtered = F.conv1d(x, kernel)
+
+    print(f'Original shape: {x.shape}. Filtered shape: {filtered.shape}')
+    
+    return filtered.permute(0, 2, 1)  # [samples, 1171, 1]
+
+def bayes_thresh(coeffs, eps=1e-8):
+    '''
+    Calculates threshold for each subband using Bayesian approach
+    '''
+    thresholded_coeffs = []
+    for j, detail in enumerate(coeffs[1:]):
+        sigma = np.median(np.abs(detail)) / 0.6745
+        std_detail = np.std(detail)
+
+        if sigma < eps or std_detail < eps:
+            threshold = 0.0
+        else:
+            threshold = sigma**2 / std_detail
+
+        
+        thresholded_detail = pywt.threshold(detail, threshold, mode='hard')
+        thresholded_coeffs.append(thresholded_detail)
+    return [coeffs[0]] + thresholded_coeffs
+
+def wavelet_filter(x, wavelet='haar'):
+    T = len(x)
+    level = int(np.floor(0.5 * np.log2(T)))
+    coeffs = pywt.wavedec(x, wavelet=wavelet, level=level)
+    coeffs_thresh = bayes_thresh(coeffs)
+    x_filtered = pywt.waverec(coeffs_thresh, wavelet=wavelet)
+    return x_filtered[:T]
+
+def apply_wavelet_filtering(tensor, wavelet):
+    '''
+    Applies wavelet filtering to each sample in a 3D PyTorch tensor [N, T, 1]
+    '''
+    N, T, C = tensor.shape
+    assert C == 1, "Expected univariate time series (last dim = 1)"
+    tensor.requires_grad = False
+    
+    tensor_np = tensor.squeeze(-1).cpu().numpy()  # shape: [N, T]
+    
+    # Apply filtering to each sample
+    filtered_np = np.array([wavelet_filter(sample, wavelet) for sample in tensor_np])
+    
+    # Convert back to torch and reshape to [N, T, 1]
+    filtered_tensor = torch.from_numpy(filtered_np).float().unsqueeze(-1)
+    
+    return filtered_tensor
+
+device = set_device()
+np.random.seed(42)
+torch.manual_seed(42)
+
+best_eps_index = 10 # comes from eps=0.2 in Epsilons:  [0.0, 0.001, 0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9]
+surrogate = 'lstm'
+model = 'LSTM'
+model_type = 'undefended'
+window_size = 60 #30, 60, db2, haar
+
+ground_truth_labels = '/home/anne/scripts/IEEE_revisions/fgsm_new/surrogate_models/y_test_true.pt'
+
+if model_type == 'undefended':
+    lstmfcn_model_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/target_model/results/lstmfcn.pth' 
+    Xtest_adv_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/adv_sample_gen/{model_type}/results_{surrogate}/adv_samples{best_eps_index}_{surrogate}.pt' # this is the data that we are perturbing
+    Xtest_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/surrogate_models/{model_type}/results_{surrogate}/X_test_{surrogate}.pt'
+    confMatrix_location= f'/home/anne/scripts/IEEE_revisions/fgsm_new/adv_testing/{model}/'
+
+else:
+    if window_size == 60 or window_size == 30:
+        lstmfcn_model_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/defense_methods/results_{window_size}/lstmfcn_maf.pth'
+    else:
+        lstmfcn_model_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/defense_methods/results_{window_size}/lstmfcn_wf.pth' 
+    Xtest_adv_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/adv_sample_gen/{model_type}_{window_size}/results_{surrogate}/adv_samples{best_eps_index}_{surrogate}.pt' # this is the data that we are perturbing
+    Xtest_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/surrogate_models/{model_type}_{window_size}/results_{surrogate}/X_test_{surrogate}.pt'
+    confMatrix_location= f'/home/anne/scripts/IEEE_revisions/fgsm_new/adv_testing/{model}/defended_{window_size}/'
+
+#load data
+X_test_adv = torch.load(Xtest_adv_path).float()
+X_test = torch.load(Xtest_path).float()
+y_test = torch.load(ground_truth_labels).long()
+
+
+if model_type == 'defended':
+    
+    if window_size == 60 or window_size == 30:
+
+        # Apply moving average filtering to the test data
+        print(f'Applying moving average filtering with window size {window_size}')
+        X_test_adv = moving_average_filter(X_test_adv, window_size)
+        X_test = moving_average_filter(X_test, window_size)
+
+    else:
+        print(f'Applying wavelet filtering with {window_size} wavelet')
+        X_test_adv = apply_wavelet_filtering(X_test_adv, wavelet=window_size) 
+        X_test = apply_wavelet_filtering(X_test, wavelet=window_size)
+
+
+print(f'X_test_adv shape: {X_test_adv.shape}')
+print(f'X_test shape: {X_test.shape}')
+
+test_set = CustomDataset(X_test, y_test)
+test_set_adv = CustomDataset(X_test_adv, y_test)
+
+
+# --------------------------------------------
+batch_size = 64  # Batch size
+input_dim = 1  # Number of input features
+hidden_dim = 32  # Number of hidden units
+lstm_layers = 6  # Number of LSTM layers
+output_dim = 2  # Number of classes
+num_epochs = 1000
+learning_rate = 0.0001
+lstm_dropout = 0.1
+bn_momentum = 0.6
+# cnn_dropout = 0.264
+# --------------------------------------------
+
+# PRINT
+print('*******************************')
+print('Batch Size:', batch_size)
+print('Input Dim:', input_dim)
+print('Hidden Dim:', hidden_dim)
+print('LSTM Layers:', lstm_layers)
+print('Output Dim:', output_dim)
+print('Num Epochs:', num_epochs)
+print('Learning Rate:', learning_rate)
+print('LSTM Dropout:', lstm_dropout)
+print('*******************************')
+
+test_loader = DataLoader(test_set, batch_size=batch_size, shuffle=False)
+test_loader_adv = DataLoader(test_set_adv, batch_size=batch_size, shuffle=False)
+
+model = LSTM_FCN(input_dim, 
+                hidden_dim, 
+                lstm_layers, 
+                output_dim, 
+                lstm_dropout
+                ).to(device)
+
+criterion = nn.CrossEntropyLoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+
+# Load the best lstmfcn model
+model.load_state_dict(torch.load(lstmfcn_model_path))
+model.train()
+
+# Get predictions on og samples
+predictions = []
+with torch.no_grad():
+    for x, _ in test_loader:
+        out = model(x.to(device))
+        y_hat = torch.argmax(out, dim=1)
+        predictions += y_hat.tolist()
+
+# Calculate accuracy
+print('\nRESULTS ON ORIGINAL DATA AND GROUND TRUTH LABELS')
+test_acc = accuracy_score(y_test, predictions)
+print(f"Test Accuracy: {test_acc * 100:.2f}%")
+
+# Calculate F1 score
+f1 = f1_score(y_test, predictions, average='weighted')
+print(f"F1 Score: {f1:.2f}")
+
+# Calculate confusion matrix
+conf_matrix = confusion_matrix(y_test, predictions)
+title = 'LSTM-FCN Confusion Matrix on Original Data'
+save_confMatrix(conf_matrix, confMatrix_location + 'LSTMFCN_confMatrix_ogData.png', title ) #saves confusion matrix
+print("Confusion Matrix:")
+print(conf_matrix)
+
+# Get a classification report
+class_report = classification_report(y_test, predictions)
+print("Classification Report:")
+print(class_report)
+
+# Get predictions on adv samples
+predictions_adv = []
+with torch.no_grad():
+    for x, _ in test_loader_adv:
+        out = model(x.to(device))
+        y_hat = torch.argmax(out, dim=1)
+        predictions_adv += y_hat.tolist()
+
+
+# Calculate accuracy
+print('\nRESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS')
+test_acc = accuracy_score(y_test, predictions_adv)
+print(f"Test Accuracy: {test_acc * 100:.2f}%")
+
+# Calculate F1 score
+f1 = f1_score(y_test, predictions_adv, average='weighted')
+print(f"F1 Score: {f1:.2f}")
+
+# Calculate confusion matrix
+conf_matrix = confusion_matrix(y_test, predictions_adv)
+print("Confusion Matrix:")
+print(conf_matrix)
+title = 'LSTM-FCN Confusion Matrix on Perturbed data'
+save_confMatrix(conf_matrix, confMatrix_location + 'LSTMFCN_confMatrix_advData.png', title) #saves confusion matrix
+
+# Get a classification report
+class_report = classification_report(y_test, predictions_adv)
+print("Classification Report:")
+print(class_report)
+
