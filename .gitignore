@@ -1,6 +1,5 @@
 *.pt
 *.pth
-*.log
 *.npy
 *.npz
 __pycache__/

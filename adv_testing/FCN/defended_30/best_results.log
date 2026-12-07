@@ -1,0 +1,50 @@
+GPU is available
+Applying moving average filtering with window size 30
+Original shape: torch.Size([3381, 1, 1200]). Filtered shape: torch.Size([3381, 1, 1171])
+Original shape: torch.Size([3381, 1, 1200]). Filtered shape: torch.Size([3381, 1, 1171])
+X_test_adv shape: torch.Size([3381, 1171, 1])
+X_test shape: torch.Size([3381, 1171, 1])
+*******************************
+Batch Size: 256
+Input Dim: 1
+Hidden Dim: 64
+LSTM Layers: 4
+Output Dim: 2
+Num Epochs: 1000
+Learning Rate: 0.01
+LSTM Dropout: 0.8
+*******************************
+
+RESULTS ON ORIGINAL DATA AND GROUND TRUTH LABELS
+Test Accuracy: 73.77%
+F1 Score: 0.74
+Confusion Matrix:
+[[1122  562]
+ [ 325 1372]]
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.78      0.67      0.72      1684
+           1       0.71      0.81      0.76      1697
+
+    accuracy                           0.74      3381
+   macro avg       0.74      0.74      0.74      3381
+weighted avg       0.74      0.74      0.74      3381
+
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS
+Test Accuracy: 59.15%
+F1 Score: 0.59
+Confusion Matrix:
+[[1048  636]
+ [ 745  952]]
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.58      0.62      0.60      1684
+           1       0.60      0.56      0.58      1697
+
+    accuracy                           0.59      3381
+   macro avg       0.59      0.59      0.59      3381
+weighted avg       0.59      0.59      0.59      3381
+

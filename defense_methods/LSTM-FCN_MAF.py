@@ -213,7 +213,7 @@ def moving_average_filter(data, window_size):
     return filtered.permute(0, 2, 1)  # [samples, 1171, 1]
 
 attack_method = 'pgd'
-window_size = 30
+window_size = 60
 
 X_test_path = '/home/anne/scripts/IEEE_revisions/new_data/X_test.pt'
 y_test_path = '/home/anne/scripts/IEEE_revisions/new_data/y_test_og.pt'

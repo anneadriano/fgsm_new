@@ -1,0 +1,48 @@
+GPU is available
+Applying wavelet filtering with haar wavelet
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test shape: torch.Size([3381, 1200, 1])
+*******************************
+Batch Size: 256
+Input Dim: 1
+Hidden Dim: 64
+LSTM Layers: 4
+Output Dim: 2
+Num Epochs: 1000
+Learning Rate: 0.01
+LSTM Dropout: 0.8
+*******************************
+
+RESULTS ON ORIGINAL DATA AND GROUND TRUTH LABELS
+Test Accuracy: 71.78%
+F1 Score: 0.72
+Confusion Matrix:
+[[1154  530]
+ [ 424 1273]]
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.73      0.69      0.71      1684
+           1       0.71      0.75      0.73      1697
+
+    accuracy                           0.72      3381
+   macro avg       0.72      0.72      0.72      3381
+weighted avg       0.72      0.72      0.72      3381
+
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS
+Test Accuracy: 45.43%
+F1 Score: 0.45
+Confusion Matrix:
+[[ 914  770]
+ [1075  622]]
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.46      0.54      0.50      1684
+           1       0.45      0.37      0.40      1697
+
+    accuracy                           0.45      3381
+   macro avg       0.45      0.45      0.45      3381
+weighted avg       0.45      0.45      0.45      3381
+

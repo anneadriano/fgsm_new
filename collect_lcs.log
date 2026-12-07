@@ -1,0 +1,50 @@
+Unavailable light curves: 17875
+Gap value not found for track track_23492608.txt
+Gap value not found for track track_18003767.txt
+Gap value not found for track track_23474703.txt
+Gap value not found for track track_17998503.txt
+Gap value not found for track track_18001493.txt
+Gap value not found for track track_18004800.txt
+Gap value not found for track track_23474695.txt
+Gap value not found for track track_18003805.txt
+Gap value not found for track track_23474646.txt
+Gap value not found for track track_18005680.txt
+Gap value not found for track track_18002803.txt
+Gap value not found for track track_18004653.txt
+Gap value not found for track track_18002995.txt
+Gap value not found for track track_23474727.txt
+Gap value not found for track track_17998663.txt
+Gap value not found for track track_18006065.txt
+Gap value not found for track track_17998737.txt
+Gap value not found for track track_23474857.txt
+Gap value not found for track track_10314003.txt
+Count Errors - no gap value found: 19
+Type
+<class 'list'> <class 'list'>
+Length
+72418 72418
+X[0]
+<class 'pandas.core.series.Series'>
+(1200,)
+X_np
+<class 'numpy.ndarray'>
+(72418, 1200)
+Tensor Shape
+torch.Size([72418, 1200])
+torch.Size([72418])
+Saved unnormalized tensors
+Dataset Mean: 7.97937
+Dataset Std: 1.231099
+Dataset Max: 11.6732
+Dataset Min: -1.88951
+Normalizing to mean of 0 and std of 1
+Normalized Max: 3.0004325
+Normalized Min: -8.016317
+Normalized tensors
+Saved normalized tensor
+Train test split
+X_train: torch.Size([36209, 1200])
+y_train: torch.Size([36209])
+X_test: torch.Size([36209, 1200])
+y_test: torch.Size([36209])
+Train and test sets saved

@@ -1,0 +1,2 @@
+condition,epsilon,accuracy,weighted_f1,n_samples,originally_correct,correct_to_wrong,attack_success_rate,changed_predictions
+clean,,0.7645666962437149,0.7609420069073021,3381,2585,0,,0

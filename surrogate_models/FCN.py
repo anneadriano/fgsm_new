@@ -153,8 +153,8 @@ def save_confMatrix(matrix, plot_location):
 np.random.seed(42)
 device = set_device()
 
-model_type = 'undefended' # undefended, defended
-window_size = 60 # 30, 60, db2, haar
+model_type = 'defended' # undefended, defended
+window_size = '60' # 30, 60, db2, haar
 
 X_path = '/home/anne/scripts/IEEE_revisions/new_data/X_test.pt'
 
@@ -169,7 +169,7 @@ if model_type == 'undefended':
     new_labels_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/surrogate_models/{model_type}/results_fcn/fcn_predictions.pt'
 
 else:
-    y_path = f'/home/anne/scripts/depAI_proj/defense_methods/results_{window_size}/y_test_pred.pt'
+    y_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/defense_methods/results_{window_size}/y_test_pred.pt'    
     save_Xtest_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/surrogate_models/{model_type}_{window_size}/results_fcn/X_test_fcn.pt'
     save_ytest_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/surrogate_models/{model_type}_{window_size}/results_fcn/y_test_fcn.pt'
 

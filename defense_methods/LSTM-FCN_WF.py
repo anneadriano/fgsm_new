@@ -257,7 +257,7 @@ def plot_og_vs_filtered(raw_data, filtered_data, i, save_location):
     plt.close()
 
 
-attack_method = 'fgsm'
+attack_method = 'pgd'
 wavelet = 'haar' #db2 or haar
 
 X_test_path = '/home/anne/scripts/IEEE_revisions/new_data/X_test.pt'

@@ -1,0 +1,25 @@
+GPU is available
+Original shape: torch.Size([3381, 1, 1200]). Filtered shape: torch.Size([3381, 1, 1171])
+Run ID: 20261207T005055_646669Z; results: /home/anne/scripts/IEEE_revisions/fgsm_new/adv_testing/FCN/defended_30/20261207T005055_646669Z/
+
+RESULTS ON ORIGINAL DATA AND GROUND TRUTH LABELS
+Test Accuracy: 76.46%
+F1 Score: 0.76
+Confusion Matrix:
+[[1074  596]
+ [ 200 1511]]
+Classification Report:
+              precision    recall  f1-score   support
+
+       INACT       0.84      0.64      0.73      1670
+         ACT       0.72      0.88      0.79      1711
+
+    accuracy                           0.76      3381
+   macro avg       0.78      0.76      0.76      3381
+weighted avg       0.78      0.76      0.76      3381
+
+Original shape: torch.Size([3381, 1, 1200]). Filtered shape: torch.Size([3381, 1, 1171])
+Traceback (most recent call last):
+  File "/home/anne/scripts/IEEE_revisions/fgsm_new/adv_testing/PL_new.py", line 362, in <module>
+    raise ValueError('Epsilon-zero samples differ from clean raw samples; check paths and ordering.')
+ValueError: Epsilon-zero samples differ from clean raw samples; check paths and ordering.

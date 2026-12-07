@@ -1,0 +1,252 @@
+GPU is available
+
+RESULTS ON ORIGINAL DATA AND GROUND TRUTH LABELS
+Test Accuracy: 73.41%
+F1 Score: 0.73
+Confusion Matrix:
+[[1060  610]
+ [ 289 1422]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.79      0.63      0.70      1670
+         ACT       0.70      0.83      0.76      1711
+
+    accuracy                           0.73      3381
+   macro avg       0.74      0.73      0.73      3381
+weighted avg       0.74      0.73      0.73      3381
+
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.0)
+Test Accuracy: 73.41%
+F1 Score: 0.73
+Confusion Matrix:
+[[1060  610]
+ [ 289 1422]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.79      0.63      0.70      1670
+         ACT       0.70      0.83      0.76      1711
+
+    accuracy                           0.73      3381
+   macro avg       0.74      0.73      0.73      3381
+weighted avg       0.74      0.73      0.73      3381
+
+DEB/RB: 1060/1670 correct after perturbation; 1060/1670 correct before perturbation; 0 predictions changed.
+ACT: 1422/1711 correct after perturbation; 1422/1711 correct before perturbation; 0 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.01)
+Test Accuracy: 69.77%
+F1 Score: 0.69
+Confusion Matrix:
+[[ 918  752]
+ [ 270 1441]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.77      0.55      0.64      1670
+         ACT       0.66      0.84      0.74      1711
+
+    accuracy                           0.70      3381
+   macro avg       0.71      0.70      0.69      3381
+weighted avg       0.71      0.70      0.69      3381
+
+DEB/RB: 918/1670 correct after perturbation; 1060/1670 correct before perturbation; 258 predictions changed.
+ACT: 1441/1711 correct after perturbation; 1422/1711 correct before perturbation; 207 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.02)
+Test Accuracy: 63.24%
+F1 Score: 0.62
+Confusion Matrix:
+[[ 790  880]
+ [ 363 1348]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.69      0.47      0.56      1670
+         ACT       0.61      0.79      0.68      1711
+
+    accuracy                           0.63      3381
+   macro avg       0.65      0.63      0.62      3381
+weighted avg       0.64      0.63      0.62      3381
+
+DEB/RB: 790/1670 correct after perturbation; 1060/1670 correct before perturbation; 524 predictions changed.
+ACT: 1348/1711 correct after perturbation; 1422/1711 correct before perturbation; 394 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.03)
+Test Accuracy: 58.68%
+F1 Score: 0.58
+Confusion Matrix:
+[[ 770  900]
+ [ 497 1214]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.61      0.46      0.52      1670
+         ACT       0.57      0.71      0.63      1711
+
+    accuracy                           0.59      3381
+   macro avg       0.59      0.59      0.58      3381
+weighted avg       0.59      0.59      0.58      3381
+
+DEB/RB: 770/1670 correct after perturbation; 1060/1670 correct before perturbation; 666 predictions changed.
+ACT: 1214/1711 correct after perturbation; 1422/1711 correct before perturbation; 554 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.04)
+Test Accuracy: 55.58%
+F1 Score: 0.55
+Confusion Matrix:
+[[ 771  899]
+ [ 603 1108]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.56      0.46      0.51      1670
+         ACT       0.55      0.65      0.60      1711
+
+    accuracy                           0.56      3381
+   macro avg       0.56      0.55      0.55      3381
+weighted avg       0.56      0.56      0.55      3381
+
+DEB/RB: 771/1670 correct after perturbation; 1060/1670 correct before perturbation; 729 predictions changed.
+ACT: 1108/1711 correct after perturbation; 1422/1711 correct before perturbation; 668 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.05)
+Test Accuracy: 52.80%
+F1 Score: 0.53
+Confusion Matrix:
+[[ 759  911]
+ [ 685 1026]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.53      0.45      0.49      1670
+         ACT       0.53      0.60      0.56      1711
+
+    accuracy                           0.53      3381
+   macro avg       0.53      0.53      0.52      3381
+weighted avg       0.53      0.53      0.53      3381
+
+DEB/RB: 759/1670 correct after perturbation; 1060/1670 correct before perturbation; 761 predictions changed.
+ACT: 1026/1711 correct after perturbation; 1422/1711 correct before perturbation; 754 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.06)
+Test Accuracy: 51.85%
+F1 Score: 0.52
+Confusion Matrix:
+[[765 905]
+ [723 988]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.51      0.46      0.48      1670
+         ACT       0.52      0.58      0.55      1711
+
+    accuracy                           0.52      3381
+   macro avg       0.52      0.52      0.52      3381
+weighted avg       0.52      0.52      0.52      3381
+
+DEB/RB: 765/1670 correct after perturbation; 1060/1670 correct before perturbation; 751 predictions changed.
+ACT: 988/1711 correct after perturbation; 1422/1711 correct before perturbation; 788 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.07)
+Test Accuracy: 52.14%
+F1 Score: 0.52
+Confusion Matrix:
+[[798 872]
+ [746 965]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.52      0.48      0.50      1670
+         ACT       0.53      0.56      0.54      1711
+
+    accuracy                           0.52      3381
+   macro avg       0.52      0.52      0.52      3381
+weighted avg       0.52      0.52      0.52      3381
+
+DEB/RB: 798/1670 correct after perturbation; 1060/1670 correct before perturbation; 752 predictions changed.
+ACT: 965/1711 correct after perturbation; 1422/1711 correct before perturbation; 821 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.08)
+Test Accuracy: 53.42%
+F1 Score: 0.53
+Confusion Matrix:
+[[830 840]
+ [735 976]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.53      0.50      0.51      1670
+         ACT       0.54      0.57      0.55      1711
+
+    accuracy                           0.53      3381
+   macro avg       0.53      0.53      0.53      3381
+weighted avg       0.53      0.53      0.53      3381
+
+DEB/RB: 830/1670 correct after perturbation; 1060/1670 correct before perturbation; 732 predictions changed.
+ACT: 976/1711 correct after perturbation; 1422/1711 correct before perturbation; 816 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.09)
+Test Accuracy: 54.95%
+F1 Score: 0.55
+Confusion Matrix:
+[[868 802]
+ [721 990]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.55      0.52      0.53      1670
+         ACT       0.55      0.58      0.57      1711
+
+    accuracy                           0.55      3381
+   macro avg       0.55      0.55      0.55      3381
+weighted avg       0.55      0.55      0.55      3381
+
+DEB/RB: 868/1670 correct after perturbation; 1060/1670 correct before perturbation; 712 predictions changed.
+ACT: 990/1711 correct after perturbation; 1422/1711 correct before perturbation; 804 predictions changed.
+X_test_adv shape: torch.Size([3381, 1200, 1])
+X_test_adv_eval shape: torch.Size([3381, 1200, 1])
+
+RESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct=0.1)
+Test Accuracy: 56.02%
+F1 Score: 0.56
+Confusion Matrix:
+[[895 775]
+ [712 999]]
+Classification Report:
+              precision    recall  f1-score   support
+
+      DEB/RB       0.56      0.54      0.55      1670
+         ACT       0.56      0.58      0.57      1711
+
+    accuracy                           0.56      3381
+   macro avg       0.56      0.56      0.56      3381
+weighted avg       0.56      0.56      0.56      3381
+
+DEB/RB: 895/1670 correct after perturbation; 1060/1670 correct before perturbation; 691 predictions changed.
+ACT: 999/1711 correct after perturbation; 1422/1711 correct before perturbation; 791 predictions changed.
+LSTM-FCN undefended accuracy: 73.41%
+Best epsilon range percentage: 0.06 with undefended LSTM-FCN accuracy: 51.85%
+Accuracies for all epsilons: [73.41, 69.77, 63.24, 58.68, 55.58, 52.8, 51.85, 52.14, 53.42, 54.95, 56.02]
