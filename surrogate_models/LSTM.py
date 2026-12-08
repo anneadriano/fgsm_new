@@ -4,7 +4,7 @@ reads in data/X_test.py and /target_model/results/y_test_pred.pt
 splits data into train, validation, and test sets
 DEB predictions significantly lower than ACT predictions in the target model
 stratify the data to ensure equal distribution of classes in the train, validation, and test sets
-python surrogate_models/LSTM.py 2>&1 | tee surrogate_models/defended_db/results_lstm/LSTM_classif_results.log
+python surrogate_models/LSTM.py 2>&1 | tee surrogate_models/defended_60/results_lstm/LSTM_classif_results.log
 Saves best model based on validation accuracy during training to approximate the LSTM-FCNs predictions
 '''
 
@@ -150,7 +150,7 @@ np.random.seed(42)
 device = set_device()
 
 model_type = 'defended' # undefended, defended
-window_size = 'haar'  # 30, 60, db2, haar
+window_size = 60  # 30, 60, db2, haar
 
 X_path = '/home/anne/scripts/IEEE_revisions/new_data/X_test.pt'
 

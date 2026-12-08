@@ -55,9 +55,9 @@ class LSTM_FCN(nn.Module):
         self.conv3 = nn.Conv1d(in_channels=256, out_channels=128, kernel_size=3, padding=1)
         
         # Batch Normalization layers
-        self.bn1 = nn.BatchNorm1d(num_features=128, momentum=0.99, eps=1e-3)
-        self.bn2 = nn.BatchNorm1d(num_features=256, momentum=0.99, eps=1e-3)
-        self.bn3 = nn.BatchNorm1d(num_features=128, momentum=0.99, eps=1e-3)
+        self.bn1 = nn.BatchNorm1d(num_features=128, momentum=bn_momentum, eps=1e-3)
+        self.bn2 = nn.BatchNorm1d(num_features=256, momentum=bn_momentum, eps=1e-3)
+        self.bn3 = nn.BatchNorm1d(num_features=128, momentum=bn_momentum, eps=1e-3)
         
         # Global Average Pooling layer
         self.global_avg_pool = nn.AdaptiveAvgPool1d(1)

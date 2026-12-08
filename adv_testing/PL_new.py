@@ -1,7 +1,11 @@
 '''
 loops through all epsilons to test the performance of the model on FGSM-perturbed samples
 Determines highest performing epsilon (ie. epsilon value wiht lowest lstmfcn accuracy)
-python adv_testing/PL_new.py 2>&1 | tee adv_testing/FCN/defended_30/calc_best_eps.log
+python adv_testing/PL_new.py 2>&1 | tee adv_testing/LSTM/defended_db2/calc_best_eps.log
+
+
+
+
 
 # optional: RUN_ID=run_01 python adv_testing/performance_loop.py
 
@@ -240,10 +244,10 @@ bn_momentum = 0.6
 epsilons = [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
 device = set_device()
-surrogate = 'fcn'
+surrogate = 'lstm'
 model = surrogate.upper()
 model_type = 'defended'
-window_size = 30
+window_size = 'haar'
 
 ground_truth_labels = '/home/anne/scripts/IEEE_revisions/fgsm_new/surrogate_models/y_test_true.pt'
 
@@ -358,8 +362,8 @@ for eps_index, eps in enumerate(epsilons):
     # Validate raw samples for all defenses, not only undefended.
     if X_test_adv.shape != X_test_raw.shape:
         raise ValueError(f'Raw adversarial shape mismatch at epsilon={eps}')
-    # if eps == 0.0 and not torch.equal(X_test_adv, X_test_raw):
-    #     raise ValueError('Epsilon-zero samples differ from clean raw samples; check paths and ordering.')
+    if eps == 0.0 and not torch.equal(X_test_adv, X_test_raw):
+        raise ValueError('Epsilon-zero samples differ from clean raw samples; check paths and ordering.')
     if X_test_adv_eval.shape != X_test.shape:
         raise ValueError(f'Evaluation shape mismatch at epsilon={eps}')
 

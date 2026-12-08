@@ -5,7 +5,7 @@ Labels of test set are the predictions from the target model assumed to be 'grou
 Generates adversarial samples using FGSM attack
 Saves adversarial samples for evaluation on the LSTM-FCN model
 Runs the FCN surrogate model on the adversarial samples
-python fgsm_new/adv_sample_gen/FGSM_FCN.py 2>&1 | tee fgsm_new/adv_sample_gen/undefended/FGSM_FCN.log
+python fgsm_new/adv_sample_gen/FGSM_FCN.py 2>&1 | tee fgsm_new/adv_sample_gen/defended_60/FGSM_FCN.log
 '''
 from torch.utils.data import DataLoader, Dataset
 import torch
@@ -134,8 +134,8 @@ def save_confMatrix(matrix, plot_location, epsilon):
 
 device = set_device()
 
-model_type = 'undefended'
-window_size = '30'
+model_type = 'defended'
+window_size = 60
 
 if model_type == 'undefended':
     fcn_model_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/surrogate_models/undefended/results_fcn/fcn.pth'

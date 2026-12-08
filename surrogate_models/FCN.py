@@ -3,7 +3,7 @@ FCN surrogate model code
 reads in data/X_test.py and /target_model/results/y_test_pred.pt
 splits data into train, validation, and test sets
 
-python surrogate_models/FCN.py 2>&1 | tee surrogate_models/defended_60/results_fcn/FCN_classif_results.log
+python surrogate_models/FCN.py 2>&1 | tee surrogate_models/defended_30/results_fcn/FCN_classif_results.log
 
 '''
 
@@ -154,7 +154,7 @@ np.random.seed(42)
 device = set_device()
 
 model_type = 'defended' # undefended, defended
-window_size = '60' # 30, 60, db2, haar
+window_size = '30' # 30, 60, db2, haar
 
 X_path = '/home/anne/scripts/IEEE_revisions/new_data/X_test.pt'
 

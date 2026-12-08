@@ -57,9 +57,9 @@ class LSTM_FCN(nn.Module):
         self.conv3 = nn.Conv1d(in_channels=256, out_channels=128, kernel_size=3, padding=1)
         
         # Batch Normalization layers
-        self.bn1 = nn.BatchNorm1d(num_features=128, momentum=0.99, eps=1e-3)
-        self.bn2 = nn.BatchNorm1d(num_features=256, momentum=0.99, eps=1e-3)
-        self.bn3 = nn.BatchNorm1d(num_features=128, momentum=0.99, eps=1e-3)
+        self.bn1 = nn.BatchNorm1d(num_features=128, momentum=bn_momentum, eps=1e-3)
+        self.bn2 = nn.BatchNorm1d(num_features=256, momentum=bn_momentum, eps=1e-3)
+        self.bn3 = nn.BatchNorm1d(num_features=128, momentum=bn_momentum, eps=1e-3)
         
         # Global Average Pooling layer
         self.global_avg_pool = nn.AdaptiveAvgPool1d(1)
@@ -212,7 +212,6 @@ def moving_average_filter(data, window_size):
     
     return filtered.permute(0, 2, 1)  # [samples, 1171, 1]
 
-attack_method = 'pgd'
 window_size = 60
 
 X_test_path = '/home/anne/scripts/IEEE_revisions/new_data/X_test.pt'
@@ -220,10 +219,10 @@ y_test_path = '/home/anne/scripts/IEEE_revisions/new_data/y_test_og.pt'
 X_train_path = '/home/anne/scripts/IEEE_revisions/new_data/X_train.pt'
 y_train_path = '/home/anne/scripts/IEEE_revisions/new_data/y_train.pt'
 
-results_path = f'/home/anne/scripts/IEEE_revisions/{attack_method}_new/defense_methods/results_{window_size}/'
-best_path = f'/home/anne/scripts/IEEE_revisions/{attack_method}_new/defense_methods/results_{window_size}/lstmfcn_maf.pth'
-plot_location= f'/home/anne/scripts/IEEE_revisions/{attack_method}_new/defense_methods/results_{window_size}/'
-new_labels_path = f'/home/anne/scripts/IEEE_revisions/{attack_method}_new/defense_methods/results_{window_size}/y_test_pred.pt'
+results_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/defense_methods/results_{window_size}/'
+best_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/defense_methods/results_{window_size}/lstmfcn_maf.pth'
+plot_location= f'/home/anne/scripts/IEEE_revisions/fgsm_new/defense_methods/results_{window_size}/'
+new_labels_path = f'/home/anne/scripts/IEEE_revisions/fgsm_new/defense_methods/results_{window_size}/y_test_pred.pt'
 
 device = set_device()
 
