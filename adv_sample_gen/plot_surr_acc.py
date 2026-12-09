@@ -51,36 +51,37 @@ def plot_accs(epsilons, plot_data, plot_type, save_file):
 
     return
 
+
 epsilons = [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
-model_def = 'Undef' # 'Undef.', 'MAF', 'WF'
+model_def = 'WF' # 'Undef', 'MAF', 'WF'
+
 save_file = f'/home/anne/scripts/IEEE_revisions/fgsm_new/figures/surr_acc_plots/surrAccs_{model_def}.png'
 
 if model_def == 'Undef':
-    fcn_accs = np.array([75.07, 63.21, 48.06, 40.4, 37.3, 35.82, 34.9, 34.13, 34.22, 34.66, 35.55])
-    lstm_accs = np.array([75.07, 69.09, 59.75, 53.03, 49.51, 47.23, 45.43, 44.78, 44.13, 44.93, 46.97])
+
+    fcn_accs = np.array([94, 50, 25, 18, 15, 13, 12, 12, 13, 14, 16])
+    lstm_accs = np.array([92, 63, 48, 43, 42, 41, 41, 41, 43, 46, 50])
 
     accs = [fcn_accs, lstm_accs]
 
+elif model_def == 'MAF':
 
-else:
-    if model_def == 'MAF':
-        fcn_accs_30 = np.array([76.01, 71.31, 65.78, 61.25, 57.73, 56.7, 55.78, 55.49, 55.78, 56.64, 57.85])
-        fcn_accs_60 = np.array([78.65, 75.18, 69.59, 65.22, 62.94, 60.96, 60.28, 60.31, 60.1, 61.02, 62.67])
-        lstm_accs_30 = np.array([76.01, 72.97, 68.62, 63.41, 58.47, 55.87, 53.53, 51.97, 51.55, 50.93, 50.96])
-        lstm_accs_60 = np.array([78.65, 75.18, 68.8, 64.3, 61.22, 58.44, 56.14, 54.75, 53.36, 52.29, 51.73])
+    fcn_accs_30 = np.array([87, 47, 25, 18, 15, 13, 13, 13, 13, 15, 18])
+    fcn_accs_60 = np.array([85, 46, 24, 17, 14, 12, 11, 11, 12, 13, 15])
+    lstm_accs_30 = np.array([89, 77, 67, 57, 49, 45, 42, 40, 39, 39, 39])
+    lstm_accs_60 = np.array([94, 75, 62, 55, 51, 48, 47, 45, 44, 44, 44])
 
-        accs = [fcn_accs_30, fcn_accs_60, lstm_accs_30, lstm_accs_60]
+    accs = [fcn_accs_30, fcn_accs_60, lstm_accs_30, lstm_accs_60]
 
-    elif model_def == 'WF':
-        fcn_accs_db2 = np.array([73.59, 66.58, 54.69, 47.74, 44.63, 42.98, 42.53, 42.47, 42.92, 43.39, 43.98])
-        fcn_accs_haar = np.array([74.42, 74.12, 74.12, 74.36, 73.47, 72.88, 71.81, 71.49, 70.87, 70.48, 70.3])
-        lstm_accs_db2 = np.array([73.59, 69.71, 61.7, 55.28, 51.2, 49.87, 48.65, 48.77, 49.13, 49.45, 49.96])
-        lstm_accs_haar = np.array([74.42, 74.27, 73.38, 73.23, 72.94, 72.32, 71.34, 70.25, 69.57, 68.18, 67.55])
+elif model_def == 'WF':
 
-        accs = [fcn_accs_db2, fcn_accs_haar, lstm_accs_db2, lstm_accs_haar]
+    # TODO: Insert db2 FCN results
+    fcn_accs_db2 = np.array([0.9, 0.53, 0.32, 0.25, 0.22, 0.2, 0.19, 0.18, 0.18, 0.19, 0.2])*100
+    fcn_accs_haar = np.array([66, 65, 65, 64, 63, 62, 62, 61, 60, 60, 59])
+    lstm_accs_db2 = np.array([90, 59, 42, 35, 32, 31, 30, 30, 30, 32, 34])
+    lstm_accs_haar = np.array([80, 78, 76, 74, 72, 69, 66, 63, 60, 58, 56])
+
+    accs = [fcn_accs_db2, fcn_accs_haar, lstm_accs_db2, lstm_accs_haar]
 
 plot_accs(epsilons, accs, model_def, save_file)
-        
-
-

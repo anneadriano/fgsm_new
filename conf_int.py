@@ -18,8 +18,8 @@ def wilson_ci(n_correct, n_total, z=1.95996398454):
 
 
 cm = np.array([
-    [1053, 617],
-    [248, 1463]
+    [ 737,  564],
+ [ 114, 1966],
 ])
 
 n_correct = np.trace(cm)
